@@ -193,7 +193,8 @@ func (c *Pin) Run() error {
 		}
 
 		newContent := bytes.TrimSuffix(out.Bytes(), []byte("\n"))
-		if err := os.WriteFile(c.File, newContent, 0644); err != nil {
+		// Temp+replace so a raced symlink is replaced, not followed (GHSA-83hj).
+		if err := fs.WriteFileReplace(c.File, newContent, 0644); err != nil {
 			return fmt.Errorf("failed to write package.json: %w", err)
 		}
 
@@ -205,7 +206,8 @@ func (c *Pin) Run() error {
 		}
 
 	default:
-		if err := os.WriteFile(c.File, []byte(node_version), 0644); err != nil {
+		// Temp+replace so a raced symlink is replaced, not followed (GHSA-83hj).
+		if err := fs.WriteFileReplace(c.File, []byte(node_version), 0644); err != nil {
 			return fmt.Errorf("failed to write version to %s: %w", c.File, err)
 		}
 
