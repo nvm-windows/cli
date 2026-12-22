@@ -189,19 +189,26 @@ func main() {
 	case "--register-installed-versions":
 		// Invoked by the installer after migration to ensure all migrated
 		// versions are registered in Windows Apps the same way normal installs are.
+		installer.WriteSetupProgress("start", "", "")
 		settings.Load()
+		installer.WriteSetupProgress("settings", "", "")
 		if err := installer.RegisterInstalledVersions(); err != nil {
 			fmt.Fprint(os.Stderr, err.Error())
 			os.Exit(1)
 		}
+		installer.WriteSetupProgress("done", "", "")
 		return
 	case "--sign-installed-versions":
 		// Installer upgrade from 2.0.0: backfill script trust for every installs\v*.
+		installer.WriteSetupProgress("start", "", "")
 		settings.Load()
+		installer.WriteSetupProgress("settings", "", "")
+		verifycache.SetupProgressHook = installer.SetupProgressHook
 		if err := verifycache.PrewarmVerifyCache(true); err != nil {
 			fmt.Fprint(os.Stderr, err.Error())
 			os.Exit(1)
 		}
+		installer.WriteSetupProgress("done", "", "")
 		return
 	case "--sign-version-scripts":
 		// Invoked by detached reshim after global package installs so proxy

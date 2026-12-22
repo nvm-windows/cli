@@ -720,19 +720,23 @@ func registerNodeVersion(version, installDir, publisher string) {
 		return
 	}
 
+	nodeExe := filepath.Join(installDir, "node.exe")
+	displayName := "Node.js v" + version
+	WriteSetupProgress("version.catalog", version, nodeExe)
+	if lts := resolver.LTSName(version); lts != "" {
+		displayName = "Node.js " + lts
+	}
+	if strings.TrimSpace(publisher) == "" {
+		WriteSetupProgress("version.publisher", version, nodeExe)
+		publisher = nodePublisher(nodeExe)
+	}
+
+	WriteSetupProgress("version.registry", version, nodeExe)
 	key, _, err := registry.CreateKey(registry.CURRENT_USER, registryKeyName(version), registry.SET_VALUE)
 	if err != nil {
 		return
 	}
 	defer key.Close()
-
-	displayName := "Node.js v" + version
-	if lts := resolver.LTSName(version); lts != "" {
-		displayName = "Node.js " + lts
-	}
-	if strings.TrimSpace(publisher) == "" {
-		publisher = nodePublisher(filepath.Join(installDir, "node.exe"))
-	}
 
 	uninstallCmd := appsUninstallCommand(nvmExe, version)
 	key.SetStringValue("DisplayName", displayName+" via nvm-windows")
